@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Download Dragonfly Server — Universal x86_64 Homelab OS</title>
+    <meta name="description" content="Download the latest Dragonfly Server bootable hybrid UEFI and Legacy BIOS x86_64 ISO. Unified KVM VMs, Incus LXC, Docker, OpenZFS NAS, and Tailscale on Debian 13.">
+    <meta name="theme-color" content="#F25A1A" id="metaThemeColor">
+    <link rel="icon" type="image/svg+xml" href="./logo.svg">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <style>
+        /* ==========================================================================
+           Dragonfly Server — Design Language Tokens (Zero-CDN Self-Contained)
+           Mirrors dragonfly_server/static/css/tokens.css
+           Crisp Light Mode default (#F6F7FA / #FFFFFF / #F25A1A) + Dark Mode
+           ========================================================================== */
+        :root {
+            /* Surfaces (Light Mode Default) */
+            --bg: #F6F7FA;
+            --panel: #FFFFFF;
+            --card: #FFFFFF;
+            --card-hover: #FFF8F2;
+            --subcard: #F8F9FC;
+            --nav-hover: #F3F5F9;
+
+            /* Borders & Structural Lines */
+            --border: #DEE2EA;
+            --border-btn: #D2D7E0;
+            --track: #E4E7EE;
+            --pcb: #E0E4EC;
+
+            /* Brand Accent (Signature Dragonfly Orange) */
+            --orange: #F25A1A;
+            --orange-bright: #FF7A00;
+            --orange-hover: #D94B10;
+            --orange-text: #D94B10;
+            --orange-dark: #BA3E0B;
+            --orange-pulse: #FFA852;
+            --orange-tint: #FFF2E6;
+            --orange-tint-border: #FFE0C6;
+
+            /* Text */
+            --text: #1C2028;
+            --log-text: #262B34;
+            --muted: #6A7280;
+            --disabled: #A6ACB6;
+
+            /* Semantic Status Colors */
+            --green: #168A42;
+            --green-bg: rgba(22, 138, 66, 0.11);
+            --green-border: rgba(22, 138, 66, 0.32);
+
+            --amber: #C27000;
+            --amber-bg: rgba(194, 112, 0, 0.10);
+            --amber-border: rgba(194, 112, 0, 0.30);
+
+            --red: #CC2A2A;
+            --red-bg: rgba(204, 42, 42, 0.09);
+            --red-border: rgba(204, 42, 42, 0.28);
+
+            /* Elevation & Focus */
+            --shadow: 0 2px 8px rgba(28, 32, 40, 0.04);
+            --shadow-hero: 0 10px 28px rgba(28, 32, 40, 0.06);
+            --cta-shadow: 0 6px 18px rgba(242, 90, 26, 0.26);
+            --cta-shadow-hover: 0 8px 24px rgba(242, 90, 26, 0.36);
+            --focus-ring: rgba(242, 90, 26, 0.35);
+
+            /* Typography */
+            --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            --font-mono: Consolas, "SF Mono", Menlo, ui-monospace, monospace;
+
+            /* Radii */
+            --radius-sm: 8px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-pill: 999px;
+        }
+
+        body.dark-mode,
+        [data-theme="dark"] {
+            /* Surfaces */
+            --bg: #11141B;
+            --panel: #181C25;
+            --card: #181C25;
+            --card-hover: #221D19;
+            --subcard: #131720;
+            --nav-hover: #1E2430;
+
+            /* Borders & Structural Lines */
+            --border: #2A303E;
+            --border-btn: #343C4E;
+            --track: #252B38;
+            --pcb: #252B38;
+
+            /* Brand Accent */
+            --orange: #F25A1A;
+            --orange-bright: #FF7A00;
+            --orange-hover: #FF6B2B;
+            --orange-text: #FF944D;
+            --orange-dark: #CC4A12;
+            --orange-pulse: #FFA852;
+            --orange-tint: rgba(242, 90, 26, 0.14);
+            --orange-tint-border: rgba(242, 90, 26, 0.34);
+
+            /* Text */
+            --text: #ECEFF4;
+            --log-text: #D8DEE9;
+            --muted: #939CAD;
+            --disabled: #5E6676;
+
+            /* Semantic Status Colors */
+            --green: #34C769;
+            --green-bg: rgba(52, 199, 105, 0.14);
+            --green-border: rgba(52, 199, 105, 0.34);
+
+            --amber: #F5A623;
+            --amber-bg: rgba(245, 166, 35, 0.14);
+            --amber-border: rgba(245, 166, 35, 0.34);
+
+            --red: #F05454;
+            --red-bg: rgba(240, 84, 84, 0.14);
+            --red-border: rgba(240, 84, 84, 0.34);
+
+            /* Elevation */
+            --shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+            --shadow-hero: 0 14px 36px rgba(0, 0, 0, 0.36);
+            --cta-shadow: 0 6px 20px rgba(242, 90, 26, 0.30);
+            --cta-shadow-hover: 0 8px 26px rgba(242, 90, 26, 0.42);
+            --focus-ring: rgba(255, 148, 77, 0.42);
+        }
+
+        /* ---- Base & Reset ---- */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            color: var(--orange-text);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--orange);
+            outline-offset: 2px;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ---- Signature 4px Orange Top Accent Stripe ---- */
+        .top-stripe {
+            height: calc(4px + env(safe-area-inset-top, 0px));
+            width: 100%;
+            background: linear-gradient(90deg, var(--orange-bright) 0%, var(--orange) 100%);
+            position: sticky;
+            top: 0;
+            left: 0;
+            z-index: 60;
+            flex-shrink: 0;
+        }
+
+        /* ---- Header Band with PCB Trace Motif ---- */
+        .site-header {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .header-pcb {
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 260px;
+            pointer-events: none;
+            opacity: 0.95;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1020px;
+            margin: 0 auto;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+
+        .header-inner {
+            padding-top: 0.95rem;
+            padding-bottom: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-lockup {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            text-decoration: none;
+            color: inherit;
+            min-width: 0;
+        }
+
+        .brand-lockup:hover {
+            text-decoration: none;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: block;
+            filter: drop-shadow(0 1px 3px rgba(28, 32, 40, 0.08));
+        }
+
+        .brand-title-row {
+            display: flex;
+            align-items: baseline;
+            gap: 0.34rem;
+            flex-wrap: wrap;
+        }
+
+        .brand-name,
+        .brand-accent {
+            font-size: 1.28rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            line-height: 1.15;
+        }
+
+        .brand-accent {
+            color: var(--orange-text);
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 0.12rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-shrink: 0;
+        }
+
+        .header-nav-link {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--muted);
+            padding: 0.42rem 0.72rem;
+            border-radius: var(--radius-sm);
+            transition: background-color 0.14s ease, color 0.14s ease;
+        }
+
+        .header-nav-link:hover {
+            background: var(--nav-hover);
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        /* ---- Buttons ---- */
+        .btn {
+            appearance: none;
+            border-radius: 9px;
+            border: 1px solid var(--border-btn);
+            background: var(--panel);
+            color: var(--text);
+            padding: 0.5rem 0.92rem;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.42rem;
+            line-height: 1.25;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.08s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--card-hover);
+            border-color: var(--orange);
+            color: var(--orange-text);
+            text-decoration: none;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            padding: 0.38rem 0.72rem;
+            font-size: 0.8rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--orange-bright) 0%, var(--orange) 100%);
+            border-color: var(--orange);
+            color: #FFFFFF;
+            box-shadow: var(--cta-shadow);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--orange) 0%, var(--orange-hover) 100%);
+            border-color: var(--orange-hover);
+            color: #FFFFFF;
+            box-shadow: var(--cta-shadow-hover);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            background: var(--orange-dark);
+            border-color: var(--orange-dark);
+            color: #FFFFFF;
+        }
+
+        .btn-hero {
+            padding: 0.85rem 1.45rem;
+            font-size: 0.98rem;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            gap: 0.6rem;
+            letter-spacing: -0.005em;
+        }
+
+        .btn-secondary-hero {
+            padding: 0.85rem 1.15rem;
+            font-size: 0.9rem;
+            border-radius: var(--radius-md);
+        }
+
+        .btn-copied {
+            background: var(--green-bg) !important;
+            border-color: var(--green-border) !important;
+            color: var(--green) !important;
+        }
+
+        /* ---- Pills & Badges ---- */
+        .pill-accent {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.16rem 0.62rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: var(--orange-tint);
+            border: 1px solid var(--orange-tint-border);
+            color: var(--orange-text);
+        }
+
+        .tag-neutral {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.16rem 0.56rem;
+            border-radius: 6px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--muted);
+            background: var(--subcard);
+            border: 1px solid var(--border);
+        }
+
+        .tag-neutral.accent {
+            color: var(--orange-text);
+            background: var(--orange-tint);
+            border-color: var(--orange-tint-border);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.36rem;
+            padding: 0.16rem 0.62rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--subcard);
+            color: var(--muted);
+        }
+
+        .status-pill .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            flex-shrink: 0;
+        }
+
+        .status-pill.live {
+            color: var(--green);
+            background: var(--green-bg);
+            border-color: var(--green-border);
+        }
+
+        .status-pill.checking {
+            color: var(--amber);
+            background: var(--amber-bg);
+            border-color: var(--amber-border);
+        }
+
+        .status-pill.checking .dot {
+            animation: dfPulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes dfPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        /* ---- Main Content ---- */
+        .page-main {
+            flex: 1;
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.25rem;
+        }
+
+        /* ---- Hero Download Card ---- */
+        .hero-card {
+            position: relative;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--orange);
+            border-radius: var(--radius-lg);
+            padding: 1.85rem 2rem;
+            box-shadow: var(--shadow-hero);
+            display: flex;
+            flex-direction: column;
+            gap: 1.35rem;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .hero-badges {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-copy h1 {
+            margin: 0;
+            font-size: clamp(1.55rem, 3.1vw, 2.08rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.18;
+        }
+
+        .hero-copy p {
+            margin: 0.6rem 0 0;
+            font-size: 0.97rem;
+            color: var(--muted);
+            max-width: 72ch;
+            line-height: 1.55;
+        }
+
+        .hero-cta-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn-content {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .cta-btn-meta {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.14rem 0.5rem;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+        }
+
+        .hero-note {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin: -0.45rem 0 0;
+        }
+
+        /* ---- Tabular Monospace Metrics Strip ---- */
+        .metrics-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        .metric-tile {
+            background: var(--subcard);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.72rem 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.22rem;
+            min-width: 0;
+        }
+
+        .metric-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.055em;
+            color: var(--muted);
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .metric-value.accent {
+            color: var(--orange-text);
+        }
+
+        /* ---- SHA-256 Checksum Panel ---- */
+        .checksum-panel {
+            background: var(--subcard);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 0.95rem 1.05rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .checksum-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .checksum-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text);
+        }
+
+        .checksum-title svg {
+            color: var(--green);
+            flex-shrink: 0;
+        }
+
+        .checksum-file {
+            font-size: 0.76rem;
+            color: var(--muted);
+            overflow-wrap: anywhere;
+        }
+
+        .checksum-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .checksum-code {
+            flex: 1 1 320px;
+            min-width: 0;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.52rem 0.78rem;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.8rem;
+            color: var(--log-text);
+            word-break: break-all;
+            user-select: all;
+            line-height: 1.4;
+        }
+
+        .checksum-fallback {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .verify-details {
+            border-top: 1px dashed var(--border);
+            padding-top: 0.58rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .verify-details summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--muted);
+            list-style: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            user-select: none;
+        }
+
+        .verify-details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .verify-details summary::before {
+            content: "\25B8";
+            font-size: 0.75rem;
+            color: var(--orange-text);
+            transition: transform 0.14s ease;
+            display: inline-block;
+        }
+
+        .verify-details[open] summary::before {
+            transform: rotate(90deg);
+        }
+
+        .verify-details summary:hover {
+            color: var(--text);
+        }
+
+        .verify-cmds {
+            margin-top: 0.65rem;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.55rem;
+        }
+
+        .verify-cmd-item {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.5rem 0.65rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            min-width: 0;
+        }
+
+        .verify-cmd-os {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+
+        .verify-cmd-code {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--log-text);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            line-height: 1.42;
+            user-select: all;
+        }
+
+        /* ---- Section Headings ---- */
+        .section-block {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .section-head {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .section-eyebrow {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.065em;
+            color: var(--orange-text);
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 1.32rem;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+        }
+
+        .section-sub {
+            margin: 0.15rem 0 0;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        /* ---- 3-Step USB Flashing Guide Cards ---- */
+        .steps-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .step-card {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.25rem 1.35rem 1.25rem 1.55rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .step-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 12px;
+            bottom: 12px;
+            width: 3.5px;
+            border-radius: 0 3px 3px 0;
+            background: var(--orange);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .step-num {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            background: var(--orange-tint);
+            border: 1px solid var(--orange-tint-border);
+            color: var(--orange-text);
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.88rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-title {
+            margin: 0;
+            font-size: 1.04rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .step-desc {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .step-desc strong {
+            color: var(--text);
+        }
+
+        /* ---- Flasher Tool Grid (BalenaEtcher / Rufus / Ventoy) ---- */
+        .flasher-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+
+        .flasher-card {
+            background: var(--subcard);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.95rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            transition: border-color 0.14s ease, background-color 0.14s ease;
+        }
+
+        .flasher-card:hover {
+            border-color: var(--orange-tint-border);
+            background: var(--card-hover);
+        }
+
+        .flasher-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .flasher-name {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .flasher-os {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-top: -0.35rem;
+        }
+
+        .flasher-steps {
+            margin: 0;
+            padding-left: 1.15rem;
+            font-size: 0.83rem;
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            line-height: 1.45;
+            flex: 1;
+        }
+
+        .flasher-steps strong {
+            color: var(--text);
+        }
+
+        .flasher-link {
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-top: 0.15rem;
+        }
+
+        /* ---- Boot & Safety Callouts (Step 3) ---- */
+        .callout-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+
+        .callout {
+            border-radius: var(--radius-sm);
+            padding: 0.82rem 0.95rem;
+            border: 1px solid var(--border);
+            border-left-width: 3.5px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.28rem;
+            font-size: 0.83rem;
+            line-height: 1.48;
+        }
+
+        .callout-title {
+            font-weight: 700;
+            font-size: 0.84rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .callout.safety {
+            background: var(--green-bg);
+            border-color: var(--green-border);
+            border-left-color: var(--green);
+        }
+
+        .callout.safety .callout-title {
+            color: var(--green);
+        }
+
+        .callout.notice {
+            background: var(--amber-bg);
+            border-color: var(--amber-border);
+            border-left-color: var(--amber);
+        }
+
+        .callout.notice .callout-title {
+            color: var(--amber);
+        }
+
+        .callout p {
+            margin: 0;
+            color: var(--text);
+        }
+
+        .kbd {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 0.06rem 0.4rem;
+            border-radius: 5px;
+            background: var(--subcard);
+            border: 1px solid var(--border-btn);
+            color: var(--text);
+            vertical-align: baseline;
+        }
+
+        /* ---- Hardware Requirements Grid ---- */
+        .req-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+
+        .req-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.05rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .req-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.055em;
+            color: var(--muted);
+        }
+
+        .req-spec {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .req-detail {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.42;
+            margin: 0;
+        }
+
+        /* ---- Quiet Footer ---- */
+        .site-footer {
+            border-top: 1px solid var(--border);
+            background: var(--panel);
+            padding: 1.15rem 0;
+            font-size: 0.8rem;
+            color: var(--muted);
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--orange);
+            flex-shrink: 0;
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 1.1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+            font-weight: 600;
+            transition: color 0.14s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--orange-text);
+            text-decoration: underline;
+        }
+
+        /* ---- Responsive Breakpoints ---- */
+        @media (max-width: 860px) {
+            .metrics-strip,
+            .req-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .flasher-grid,
+            .verify-cmds {
+                grid-template-columns: 1fr;
+            }
+
+            .callout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .header-pcb {
+                width: 170px;
+                opacity: 0.55;
+            }
+
+            .header-nav-link {
+                display: none;
+            }
+
+            .brand-logo {
+                width: 38px;
+                height: 38px;
+            }
+
+            .brand-name,
+            .brand-accent {
+                font-size: 1.14rem;
+            }
+
+            .page-main {
+                padding-top: 1.25rem;
+                padding-bottom: 2.25rem;
+                gap: 1.75rem;
+            }
+
+            .hero-card {
+                padding: 1.25rem 1.1rem;
+            }
+
+            .hero-cta-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn-hero,
+            .btn-secondary-hero {
+                width: 100%;
+                max-width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                white-space: normal;
+                text-align: center;
+                padding: 0.78rem 0.95rem;
+                font-size: 0.92rem;
+            }
+
+            .step-card {
+                padding: 1.05rem 1rem 1.05rem 1.2rem;
+            }
+
+            .checksum-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .checksum-code {
+                flex: 0 0 auto;
+                width: 100%;
+            }
+
+            .checksum-row .btn {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition: none !important; animation: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Synchronous theme boot (Light Mode default; restores Dark Mode without flash) -->
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('df_theme') === 'dark') {
+                    document.body.classList.add('dark-mode');
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    var meta = document.getElementById('metaThemeColor');
+                    if (meta) meta.setAttribute('content', '#11141B');
+                }
+            } catch (_) {}
+        })();
+    </script>
+
+    <!-- Signature 4px Orange Top Accent Stripe -->
+    <div class="top-stripe" aria-hidden="true"></div>
+
+    <!-- Header Band with Subtle Themeable PCB Traces -->
+    <header class="site-header">
+        <svg class="header-pcb" viewBox="0 0 240 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g stroke="var(--pcb)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="240,18 188,18 170,36"/>
+                <circle cx="170" cy="36" r="3.4" fill="var(--panel)"/>
+                <polyline points="240,34 206,34 188,52"/>
+                <circle cx="188" cy="52" r="3.4" fill="var(--panel)"/>
+                <polyline points="240,60 162,60 144,42"/>
+                <circle cx="144" cy="42" r="3.4" fill="var(--panel)"/>
+                <polyline points="134,0 134,16 116,34"/>
+                <circle cx="116" cy="34" r="3.4" fill="var(--panel)"/>
+                <polyline points="104,0 104,14 88,30"/>
+                <circle cx="88" cy="30" r="3.4" fill="var(--panel)"/>
+            </g>
+        </svg>
+
+        <div class="container header-inner">
+            <a class="brand-lockup" href="#top" id="top">
+                <img class="brand-logo" src="./logo.svg" alt="Dragonfly Server logo" width="44" height="44">
+                <div>
+                    <div class="brand-title-row">
+                        <span class="brand-name">Dragonfly</span>
+                        <span class="brand-accent">Server</span>
+                    </div>
+                    <div class="brand-sub">
+                        <span>Universal x86_64 Homelab OS</span>
+                    </div>
+                </div>
+            </a>
+
+            <div class="header-actions">
+                <a class="header-nav-link" href="#flashing-guide">USB Guide</a>
+                <a class="header-nav-link" href="#requirements">Requirements</a>
+                <button type="button" class="btn btn-sm" id="themeToggleBtn" aria-label="Toggle dark mode" aria-pressed="false">
+                    <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg id="themeIconSun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <span id="themeToggleText">Dark</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-main">
+        <!-- Hero 1-Click ISO Download Card -->
+        <section class="hero-card" aria-labelledby="heroTitle">
+            <div class="hero-badges">
+                <span class="status-pill checking" id="releaseStatusPill">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span id="releaseStatusText">Checking latest release&hellip;</span>
+                </span>
+                <span class="pill-accent mono" id="versionBadge">v1.0.2</span>
+                <span class="tag-neutral">Debian 13 (Trixie)</span>
+                <span class="tag-neutral">x86_64 &middot; UEFI + BIOS</span>
+            </div>
+
+            <div class="hero-copy">
+                <h1 id="heroTitle">Download Dragonfly Server ISO</h1>
+                <p>
+                    Turn any 64-bit x86_64 PC, mini-PC, or server into a lightweight homelab appliance with
+                    <strong>KVM VMs</strong>, <strong>Incus LXC</strong>, <strong>Docker &amp; Compose</strong>,
+                    <strong>OpenZFS NAS / SMB3 / Time Machine</strong>, and <strong>Tailscale</strong> &mdash;
+                    all installed via a guided 6-step graphical USB installer.
+                </p>
+            </div>
+
+            <div class="hero-cta-row">
+                <a class="btn btn-primary btn-hero" id="downloadBtn" href="https://github.com/Jobo-98/Dragonfly-Server-Updates/releases/latest" rel="noopener noreferrer">
+                    <span class="cta-btn-content">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span id="downloadBtnLabel">Download Dragonfly Server ISO</span>
+                    </span>
+                    <span class="cta-btn-meta mono" id="downloadBtnMeta">v1.0.2</span>
+                </a>
+
+                <a class="btn btn-secondary-hero" id="releaseNotesLink" href="https://github.com/Jobo-98/Dragonfly-Server-Updates/releases/latest" target="_blank" rel="noopener noreferrer">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <span id="releaseNotesText">Release Notes</span>
+                    <span aria-hidden="true">&nearr;</span>
+                </a>
+            </div>
+
+            <p class="hero-note" id="releaseFallbackNote">
+                Thin hybrid netinstall image &mdash; future app updates install in 1 click directly inside <strong>System &amp; Updates</strong>.
+            </p>
+
+            <!-- Tabular Monospace Release Metrics -->
+            <div class="metrics-strip" aria-label="Release details">
+                <div class="metric-tile">
+                    <span class="metric-label">Version</span>
+                    <span class="metric-value accent" id="metaVersion">v1.0.2</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="metric-label">Release Date</span>
+                    <span class="metric-value" id="metaDate">Latest on GitHub</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="metric-label">ISO File Size</span>
+                    <span class="metric-value" id="metaSize">Hybrid x86_64 ISO</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="metric-label">Boot Support</span>
+                    <span class="metric-value">UEFI &amp; BIOS</span>
+                </div>
+            </div>
+
+            <!-- SHA-256 Checksum Verification -->
+            <div class="checksum-panel" aria-label="SHA-256 verification">
+                <div class="checksum-header">
+                    <span class="checksum-title">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                        <span>SHA-256 Checksum</span>
+                    </span>
+                    <span class="checksum-file mono" id="isoFilename">dragonfly-server-v1.0.2-amd64.iso</span>
+                </div>
+
+                <!-- Live SHA-256 row (revealed when digest is resolved) -->
+                <div class="checksum-row hidden" id="checksumLiveRow">
+                    <code class="checksum-code" id="sha256Value"></code>
+                    <button type="button" class="btn btn-sm" id="copyShaBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span id="copyShaText">Copy SHA-256</span>
+                    </button>
+                    <a class="btn btn-sm" id="shaAssetLinkLive" href="https://github.com/Jobo-98/Dragonfly-Server-Updates/releases/latest" target="_blank" rel="noopener noreferrer">
+                        <span>SHA256SUMS</span>
+                        <span aria-hidden="true">&nearr;</span>
+                    </a>
+                </div>
+
+                <!-- Clean fallback row (shown while loading or if API/CORS restricts reading checksum) -->
+                <div class="checksum-fallback" id="checksumFallbackRow">
+                    <span id="checksumFallbackText">Verify your download against the official <span class="mono">SHA256SUMS.txt</span> published with every GitHub Release.</span>
+                    <a class="btn btn-sm" id="shaAssetLinkFallback" href="https://github.com/Jobo-98/Dragonfly-Server-Updates/releases/latest" target="_blank" rel="noopener noreferrer">
+                        <span>View Checksums on GitHub</span>
+                        <span aria-hidden="true">&nearr;</span>
+                    </a>
+                </div>
+
+                <span class="sr-only" id="copyLiveRegion" aria-live="polite"></span>
+
+                <details class="verify-details">
+                    <summary>How to verify the checksum on macOS, Linux, or Windows</summary>
+                    <div class="verify-cmds">
+                        <div class="verify-cmd-item">
+                            <span class="verify-cmd-os">macOS</span>
+                            <code class="verify-cmd-code" id="cmdMac">shasum -a 256 dragonfly-server-v1.0.2-amd64.iso</code>
+                        </div>
+                        <div class="verify-cmd-item">
+                            <span class="verify-cmd-os">Linux</span>
+                            <code class="verify-cmd-code" id="cmdLinux">sha256sum dragonfly-server-v1.0.2-amd64.iso</code>
+                        </div>
+                        <div class="verify-cmd-item">
+                            <span class="verify-cmd-os">Windows (PowerShell)</span>
+                            <code class="verify-cmd-code" id="cmdWin">Get-FileHash dragonfly-server-v1.0.2-amd64.iso -Algorithm SHA256</code>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- 3-Step USB Flashing Guide -->
+        <section class="section-block" id="flashing-guide" aria-labelledby="guideTitle">
+            <div class="section-head">
+                <span class="section-eyebrow">Quick Start</span>
+                <h2 class="section-title" id="guideTitle">3-Step USB Flashing Guide</h2>
+                <p class="section-sub">Create a bootable USB installer in a few minutes using BalenaEtcher, Rufus, or Ventoy.</p>
+            </div>
+
+            <div class="steps-stack">
+                <!-- Step 1 -->
+                <article class="step-card">
+                    <div class="step-header">
+                        <span class="step-num" aria-hidden="true">01</span>
+                        <h3 class="step-title">Download the Dragonfly Server ISO</h3>
+                    </div>
+                    <p class="step-desc">
+                        Click <strong>Download Dragonfly Server ISO</strong> above to save the hybrid <span class="mono">x86_64</span> image to your computer.
+                        Have an <strong>8 GB or larger USB flash drive</strong> ready &mdash; all existing files on the USB stick will be erased when flashing with BalenaEtcher or Rufus.
+                    </p>
+                </article>
+
+                <!-- Step 2 -->
+                <article class="step-card">
+                    <div class="step-header">
+                        <span class="step-num" aria-hidden="true">02</span>
+                        <h3 class="step-title">Flash to an 8 GB+ USB Drive</h3>
+                    </div>
+                    <p class="step-desc">
+                        Choose whichever USB flashing tool you prefer. Dragonfly Server ships as a true <strong>hybrid UEFI + Legacy BIOS</strong> ISO, so all three tools work cleanly out of the box:
+                    </p>
+
+                    <div class="flasher-grid">
+                        <!-- BalenaEtcher -->
+                        <div class="flasher-card">
+                            <div class="flasher-top">
+                                <h4 class="flasher-name">BalenaEtcher</h4>
+                                <span class="tag-neutral accent">Recommended</span>
+                            </div>
+                            <span class="flasher-os">macOS &middot; Windows &middot; Linux</span>
+                            <ol class="flasher-steps">
+                                <li>Open <strong>BalenaEtcher</strong> and click <strong>Flash from file</strong>, then select the Dragonfly <span class="mono">.iso</span>.</li>
+                                <li>Click <strong>Select target</strong> and choose your 8 GB+ USB drive.</li>
+                                <li>Click <strong>Flash!</strong> and wait for automatic write verification to finish.</li>
+                            </ol>
+                            <a class="flasher-link" href="https://etcher.balena.io/" target="_blank" rel="noopener noreferrer">
+                                <span>etcher.balena.io</span><span aria-hidden="true">&nearr;</span>
+                            </a>
+                        </div>
+
+                        <!-- Rufus -->
+                        <div class="flasher-card">
+                            <div class="flasher-top">
+                                <h4 class="flasher-name">Rufus</h4>
+                                <span class="tag-neutral">Windows</span>
+                            </div>
+                            <span class="flasher-os">Windows 10 / 11</span>
+                            <ol class="flasher-steps">
+                                <li>Plug in your 8 GB+ USB drive, launch <strong>Rufus</strong>, and confirm it is selected under <strong>Device</strong>.</li>
+                                <li>Click <strong>SELECT</strong> and choose the Dragonfly <span class="mono">.iso</span> (leave defaults intact).</li>
+                                <li>Click <strong>START</strong>. If prompted, pick <strong>Write in DD Image mode</strong> for best Debian hybrid compatibility, then wait for <strong>READY</strong>.</li>
+                            </ol>
+                            <a class="flasher-link" href="https://rufus.ie/" target="_blank" rel="noopener noreferrer">
+                                <span>rufus.ie</span><span aria-hidden="true">&nearr;</span>
+                            </a>
+                        </div>
+
+                        <!-- Ventoy -->
+                        <div class="flasher-card">
+                            <div class="flasher-top">
+                                <h4 class="flasher-name">Ventoy</h4>
+                                <span class="tag-neutral">Multi-ISO</span>
+                            </div>
+                            <span class="flasher-os">macOS &middot; Windows &middot; Linux</span>
+                            <ol class="flasher-steps">
+                                <li>Install <strong>Ventoy</strong> once onto an 8 GB+ USB drive (or reuse an existing Ventoy stick).</li>
+                                <li>Drag and drop the Dragonfly <span class="mono">.iso</span> straight onto the <strong>Ventoy</strong> USB drive &mdash; no reflashing needed.</li>
+                                <li>Safely eject the USB drive and pick Dragonfly Server from the Ventoy boot menu.</li>
+                            </ol>
+                            <a class="flasher-link" href="https://www.ventoy.net/" target="_blank" rel="noopener noreferrer">
+                                <span>ventoy.net</span><span aria-hidden="true">&nearr;</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Step 3 -->
+                <article class="step-card">
+                    <div class="step-header">
+                        <span class="step-num" aria-hidden="true">03</span>
+                        <h3 class="step-title">Boot from USB &amp; Follow the Graphical Installer</h3>
+                    </div>
+                    <p class="step-desc">
+                        Connect an <strong>Ethernet cable</strong> and plug the USB stick into your target PC, mini-PC, or server.
+                        Power on and press your Boot Menu key (<span class="kbd">F12</span>, <span class="kbd">F11</span>, <span class="kbd">F8</span>, <span class="kbd">Del</span>, or <span class="kbd">Esc</span>) to boot from USB.
+                        Supports both <strong>UEFI</strong> and <strong>Legacy BIOS</strong> automatically, with a built-in Text TUI / Safe Graphics GRUB entry for headless or BMC consoles.
+                    </p>
+
+                    <div class="callout-grid">
+                        <div class="callout safety">
+                            <div class="callout-title">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                                <span>Single-Disk Safety Protection</span>
+                            </div>
+                            <p>
+                                The Graphical Installer only formats the single OS drive you explicitly select and confirm by typing <span class="kbd">YES</span>.
+                                All other attached storage drives remain completely untouched and can be imported cleanly after reboot.
+                            </p>
+                        </div>
+
+                        <div class="callout notice">
+                            <div class="callout-title">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                <span>UEFI &amp; Legacy BIOS &middot; Disable Secure Boot</span>
+                            </div>
+                            <p>
+                                Works on both UEFI and Legacy BIOS systems. On UEFI machines, disable <strong>Secure Boot</strong> in BIOS/UEFI settings before installing so OpenZFS (<span class="mono">zfs-dkms</span>) kernel modules load cleanly.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Hardware Requirements Summary -->
+        <section class="section-block" id="requirements" aria-labelledby="reqTitle">
+            <div class="section-head">
+                <span class="section-eyebrow">Compatibility</span>
+                <h2 class="section-title" id="reqTitle">Hardware Requirements</h2>
+                <p class="section-sub">Engineered to run efficiently on repurposed desktops, mini-PCs, NUCs, rack servers, and Proxmox/KVM VMs.</p>
+            </div>
+
+            <div class="req-grid">
+                <div class="req-card">
+                    <span class="req-label">Architecture</span>
+                    <span class="req-spec">64-bit x86_64</span>
+                    <p class="req-detail">Any Intel or AMD 64-bit PC, mini-PC, or server (enable VT-x / AMD-V for KVM VMs).</p>
+                </div>
+                <div class="req-card">
+                    <span class="req-label">Memory</span>
+                    <span class="req-spec">4 GB+ RAM</span>
+                    <p class="req-detail">Runs smoothly on 4 GB hosts with automatic zram; 8 GB+ recommended for VMs &amp; OpenZFS.</p>
+                </div>
+                <div class="req-card">
+                    <span class="req-label">Network</span>
+                    <span class="req-spec">Wired Ethernet</span>
+                    <p class="req-detail">Ethernet LAN connection required during thin netinstall and for the <span class="mono">br0</span> VM/LXC bridge.</p>
+                </div>
+                <div class="req-card">
+                    <span class="req-label">USB &amp; Target Disk</span>
+                    <span class="req-spec">8 GB+ USB &middot; 32 GB+ Disk</span>
+                    <p class="req-detail">Target drives &ge; 64 GB automatically provision an <span class="mono">ext4</span> OS root plus OpenZFS <span class="mono">OSPool</span>.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Quiet, Unobtrusive Footer -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <span class="footer-dot" aria-hidden="true"></span>
+                <span>Dragonfly Server &middot; Debian 13 (Trixie) Homelab Appliance OS</span>
+            </div>
+            <nav class="footer-links" aria-label="Release links">
+                <a href="https://github.com/Jobo-98/Dragonfly-Server-Updates/releases" target="_blank" rel="noopener noreferrer">All Releases &amp; Checksums</a>
+                <a href="https://github.com/Jobo-98/Dragonfly-Server-Updates/releases/latest" target="_blank" rel="noopener noreferrer">Latest Release</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var API_LATEST_URL = 'https://api.github.com/repos/Jobo-98/Dragonfly-Server-Updates/releases/latest';
+            var API_RELEASES_URL = 'https://api.github.com/repos/Jobo-98/Dragonfly-Server-Updates/releases?per_page=10';
+            var RELEASES_LATEST_URL = 'https://github.com/Jobo-98/Dragonfly-Server-Updates/releases/latest';
+            var FALLBACK_VERSION = 'v1.0.2';
+            var FALLBACK_FILENAME = 'dragonfly-server-v1.0.2-amd64.iso';
+            var CACHE_KEY = 'df_download_release_v1';
+            var CACHE_TTL_MS = 5 * 60 * 1000;
+
+            var els = {
+                themeBtn: document.getElementById('themeToggleBtn'),
+                themeText: document.getElementById('themeToggleText'),
+                themeMoon: document.getElementById('themeIconMoon'),
+                themeSun: document.getElementById('themeIconSun'),
+                metaTheme: document.getElementById('metaThemeColor'),
+                statusPill: document.getElementById('releaseStatusPill'),
+                statusText: document.getElementById('releaseStatusText'),
+                versionBadge: document.getElementById('versionBadge'),
+                downloadBtn: document.getElementById('downloadBtn'),
+                downloadBtnLabel: document.getElementById('downloadBtnLabel'),
+                downloadBtnMeta: document.getElementById('downloadBtnMeta'),
+                releaseNotesLink: document.getElementById('releaseNotesLink'),
+                releaseNotesText: document.getElementById('releaseNotesText'),
+                releaseFallbackNote: document.getElementById('releaseFallbackNote'),
+                metaVersion: document.getElementById('metaVersion'),
+                metaDate: document.getElementById('metaDate'),
+                metaSize: document.getElementById('metaSize'),
+                isoFilename: document.getElementById('isoFilename'),
+                checksumLiveRow: document.getElementById('checksumLiveRow'),
+                checksumFallbackRow: document.getElementById('checksumFallbackRow'),
+                checksumFallbackText: document.getElementById('checksumFallbackText'),
+                sha256Value: document.getElementById('sha256Value'),
+                copyShaBtn: document.getElementById('copyShaBtn'),
+                copyShaText: document.getElementById('copyShaText'),
+                copyLiveRegion: document.getElementById('copyLiveRegion'),
+                shaAssetLinkLive: document.getElementById('shaAssetLinkLive'),
+                shaAssetLinkFallback: document.getElementById('shaAssetLinkFallback'),
+                cmdMac: document.getElementById('cmdMac'),
+                cmdLinux: document.getElementById('cmdLinux'),
+                cmdWin: document.getElementById('cmdWin')
+            };
+
+            var currentSha256 = '';
+            var copyResetTimer = null;
+
+            /* ---- Theme Toggle (Light Mode Default, Persisted in localStorage) ---- */
+            function syncThemeUI() {
+                var isDark = document.body.classList.contains('dark-mode');
+                els.themeText.textContent = isDark ? 'Light' : 'Dark';
+                els.themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                els.themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+                els.themeMoon.classList.toggle('hidden', isDark);
+                els.themeSun.classList.toggle('hidden', !isDark);
+                if (els.metaTheme) {
+                    els.metaTheme.setAttribute('content', isDark ? '#11141B' : '#F25A1A');
+                }
+            }
+
+            syncThemeUI();
+
+            els.themeBtn.addEventListener('click', function () {
+                var nextDark = !document.body.classList.contains('dark-mode');
+                document.body.classList.toggle('dark-mode', nextDark);
+                document.documentElement.setAttribute('data-theme', nextDark ? 'dark' : 'light');
+                try {
+                    localStorage.setItem('df_theme', nextDark ? 'dark' : 'light');
+                } catch (_) {}
+                syncThemeUI();
+            });
+
+            /* ---- Formatting & Safety Helpers ---- */
+            function isSafeGitHubUrl(url) {
+                if (typeof url !== 'string') return false;
+                return /^https:\/\/(github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)\//i.test(url);
+            }
+
+            function formatBytes(bytes) {
+                if (typeof bytes !== 'number' || !isFinite(bytes) || bytes <= 0) {
+                    return 'Hybrid x86_64 ISO';
+                }
+                var gib = 1024 * 1024 * 1024;
+                var mib = 1024 * 1024;
+                var kib = 1024;
+                if (bytes >= gib) {
+                    return (bytes / gib).toFixed(2) + ' GB';
+                }
+                if (bytes >= mib) {
+                    return (bytes / mib).toFixed(bytes >= 100 * mib ? 0 : 1) + ' MB';
+                }
+                if (bytes >= kib) {
+                    return Math.round(bytes / kib) + ' KB';
+                }
+                return bytes + ' B';
+            }
+
+            function formatDate(isoString) {
+                if (!isoString) return 'Latest on GitHub';
+                var dt = new Date(isoString);
+                if (isNaN(dt.getTime())) return 'Latest on GitHub';
+                try {
+                    return new Intl.DateTimeFormat('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    }).format(dt);
+                } catch (_) {
+                    return dt.toISOString().slice(0, 10);
+                }
+            }
+
+            function normalizeTag(tag) {
+                if (!tag || typeof tag !== 'string') return FALLBACK_VERSION;
+                var clean = tag.trim();
+                if (!clean) return FALLBACK_VERSION;
+                return /^v/i.test(clean) ? clean : ('v' + clean);
+            }
+
+            function updateVerifyCommands(filename) {
+                var safeName = (filename && /^[A-Za-z0-9._-]+$/.test(filename)) ? filename : FALLBACK_FILENAME;
+                els.cmdMac.textContent = 'shasum -a 256 ' + safeName;
+                els.cmdLinux.textContent = 'sha256sum ' + safeName;
+                els.cmdWin.textContent = 'Get-FileHash ' + safeName + ' -Algorithm SHA256';
+            }
+
+            function findIsoAsset(assets) {
+                if (!Array.isArray(assets)) return null;
+                var isos = assets.filter(function (a) {
+                    return a && typeof a.name === 'string' && /\.iso$/i.test(a.name);
+                });
+                if (!isos.length) return null;
+                var preferred = isos.find(function (a) {
+                    return /dragonfly/i.test(a.name) && /(amd64|x86_64)/i.test(a.name);
+                });
+                return preferred || isos[0];
+            }
+
+            function findShaAsset(assets, isoAsset) {
+                if (!Array.isArray(assets)) return null;
+                var isoNameLower = isoAsset && isoAsset.name ? isoAsset.name.toLowerCase() : '';
+                if (isoNameLower) {
+                    var exact = assets.find(function (a) {
+                        if (!a || typeof a.name !== 'string') return false;
+                        var n = a.name.toLowerCase();
+                        return n === isoNameLower + '.sha256' || n === isoNameLower + '.sha256sum' || n === isoNameLower + '.sha256.txt';
+                    });
+                    if (exact) return exact;
+                }
+                return assets.find(function (a) {
+                    return a && typeof a.name === 'string' && /(^sha256sums(\.txt)?$|\.sha256(sum)?s?(\.txt)?$)/i.test(a.name);
+                }) || null;
+            }
+
+            function extractSha256FromDigest(asset) {
+                if (!asset || typeof asset.digest !== 'string') return null;
+                var m = asset.digest.trim().match(/^sha256:([a-fA-F0-9]{64})$/i);
+                return m ? m[1].toLowerCase() : null;
+            }
+
+            function extractSha256FromText(text, isoName, allowBareHash) {
+                if (!text || typeof text !== 'string') return null;
+                var lines = text.split(/\r?\n/);
+                var target = (isoName || '').toLowerCase();
+
+                if (target) {
+                    for (var i = 0; i < lines.length; i++) {
+                        if (lines[i].toLowerCase().indexOf(target) !== -1) {
+                            var matchExact = lines[i].match(/\b([a-fA-F0-9]{64})\b/);
+                            if (matchExact) return matchExact[1].toLowerCase();
+                        }
+                    }
+                }
+
+                for (var j = 0; j < lines.length; j++) {
+                    if (/\.iso\b/i.test(lines[j])) {
+                        var matchIso = lines[j].match(/\b([a-fA-F0-9]{64})\b/);
+                        if (matchIso) return matchIso[1].toLowerCase();
+                    }
+                }
+
+                if (allowBareHash) {
+                    var bare = text.trim().match(/^([a-fA-F0-9]{64})(?:\s|$)/);
+                    if (bare) return bare[1].toLowerCase();
+                }
+
+                return null;
+            }
+
+            function fetchWithTimeout(url, timeoutMs, headers) {
+                var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                var timer = null;
+                if (controller) {
+                    timer = setTimeout(function () {
+                        controller.abort();
+                    }, timeoutMs);
+                }
+                var opts = {
+                    method: 'GET',
+                    headers: headers || {},
+                    signal: controller ? controller.signal : undefined
+                };
+                return fetch(url, opts).finally(function () {
+                    if (timer) clearTimeout(timer);
+                });
+            }
+
+            /* ---- Copy SHA-256 Action ---- */
+            function markCopied() {
+                if (copyResetTimer) clearTimeout(copyResetTimer);
+                els.copyShaBtn.classList.add('btn-copied');
+                els.copyShaText.textContent = 'Copied!';
+                els.copyLiveRegion.textContent = 'SHA-256 checksum copied to clipboard.';
+                copyResetTimer = setTimeout(function () {
+                    els.copyShaBtn.classList.remove('btn-copied');
+                    els.copyShaText.textContent = 'Copy SHA-256';
+                }, 2200);
+            }
+
+            function fallbackCopyText(text) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = false;
+                try {
+                    ok = document.execCommand('copy');
+                } catch (_) {
+                    ok = false;
+                }
+                document.body.removeChild(ta);
+                return ok;
+            }
+
+            els.copyShaBtn.addEventListener('click', function () {
+                if (!currentSha256) return;
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(currentSha256).then(markCopied).catch(function () {
+                        if (fallbackCopyText(currentSha256)) markCopied();
+                    });
+                } else if (fallbackCopyText(currentSha256)) {
+                    markCopied();
+                }
+            });
+
+            /* ---- UI State Renderers ---- */
+            function setStatus(kind, label) {
+                els.statusPill.className = 'status-pill' + (kind ? (' ' + kind) : '');
+                els.statusText.textContent = label;
+            }
+
+            function renderSha256(hash, shaUrl, releaseUrl, shaAssetName) {
+                var safeShaUrl = isSafeGitHubUrl(shaUrl) ? shaUrl : (isSafeGitHubUrl(releaseUrl) ? releaseUrl : RELEASES_LATEST_URL);
+                els.shaAssetLinkLive.href = safeShaUrl;
+                els.shaAssetLinkFallback.href = safeShaUrl;
+
+                if (hash) {
+                    currentSha256 = hash;
+                    els.sha256Value.textContent = hash;
+                    els.checksumLiveRow.classList.remove('hidden');
+                    els.checksumFallbackRow.classList.add('hidden');
+                } else {
+                    currentSha256 = '';
+                    els.checksumLiveRow.classList.add('hidden');
+                    els.checksumFallbackRow.classList.remove('hidden');
+                    if (shaAssetName) {
+                        els.checksumFallbackText.textContent = 'Download or view ' + shaAssetName + ' on GitHub Releases to verify the ISO checksum.';
+                    } else {
+                        els.checksumFallbackText.textContent = 'View the official SHA256SUMS.txt published on the GitHub Releases page to verify your download.';
+                    }
+                }
+            }
+
+            function applyReleaseData(data) {
+                var tag = normalizeTag(data.tag);
+                var releaseUrl = isSafeGitHubUrl(data.releaseUrl) ? data.releaseUrl : RELEASES_LATEST_URL;
+                var isoUrl = isSafeGitHubUrl(data.isoUrl) ? data.isoUrl : null;
+                var sizeText = data.isoSize ? formatBytes(data.isoSize) : 'Hybrid x86_64 ISO';
+                var dateText = formatDate(data.publishedAt);
+                var isoName = data.isoName || ('dragonfly-server-' + tag + '-amd64.iso');
+
+                setStatus('live', 'Latest Release');
+                els.versionBadge.textContent = tag;
+                els.metaVersion.textContent = tag;
+                els.metaDate.textContent = dateText;
+                els.metaSize.textContent = sizeText;
+                els.isoFilename.textContent = isoName;
+                updateVerifyCommands(isoName);
+
+                els.releaseNotesLink.href = releaseUrl;
+                els.releaseNotesText.textContent = tag + ' Release Notes';
+
+                if (isoUrl) {
+                    els.downloadBtn.href = isoUrl;
+                    els.downloadBtn.removeAttribute('target');
+                    els.downloadBtnLabel.textContent = 'Download Dragonfly Server ISO';
+                    els.downloadBtnMeta.textContent = data.isoSize ? (tag + ' \u00B7 ' + sizeText) : tag;
+                } else {
+                    els.downloadBtn.href = releaseUrl;
+                    els.downloadBtn.setAttribute('target', '_blank');
+                    els.downloadBtnLabel.textContent = 'Download Dragonfly Server ISO';
+                    els.downloadBtnMeta.textContent = tag + ' on GitHub';
+                }
+
+                renderSha256(data.sha256, data.shaAssetUrl, releaseUrl, data.shaAssetName);
+            }
+
+            function applyFallbackState() {
+                setStatus('', 'GitHub Releases');
+                els.versionBadge.textContent = FALLBACK_VERSION;
+                els.metaVersion.textContent = FALLBACK_VERSION;
+                els.metaDate.textContent = 'See GitHub Releases';
+                els.metaSize.textContent = 'Hybrid x86_64 ISO';
+                els.isoFilename.textContent = FALLBACK_FILENAME;
+                updateVerifyCommands(FALLBACK_FILENAME);
+
+                els.downloadBtn.href = RELEASES_LATEST_URL;
+                els.downloadBtn.setAttribute('target', '_blank');
+                els.downloadBtnLabel.textContent = 'Download Dragonfly Server ISO';
+                els.downloadBtnMeta.textContent = FALLBACK_VERSION;
+
+                els.releaseNotesLink.href = RELEASES_LATEST_URL;
+                els.releaseNotesText.textContent = 'Release Notes';
+
+                renderSha256('', RELEASES_LATEST_URL, RELEASES_LATEST_URL, '');
+            }
+
+            /* ---- Cache Helpers (avoids GitHub API rate-limit churn on reload) ---- */
+            function readCache() {
+                try {
+                    var raw = sessionStorage.getItem(CACHE_KEY);
+                    if (!raw) return null;
+                    var parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed.ts !== 'number' || !parsed.data) return null;
+                    if (Date.now() - parsed.ts > CACHE_TTL_MS) return null;
+                    return parsed.data;
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function writeCache(data) {
+                try {
+                    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data }));
+                } catch (_) {}
+            }
+
+            /* ---- Release & Checksum Fetch Pipeline ---- */
+            function resolveReleaseObject(release) {
+                var assets = Array.isArray(release.assets) ? release.assets : [];
+                var isoAsset = findIsoAsset(assets);
+                var shaAsset = findShaAsset(assets, isoAsset);
+
+                var result = {
+                    tag: release.tag_name || FALLBACK_VERSION,
+                    publishedAt: release.published_at || release.created_at || '',
+                    releaseUrl: release.html_url || RELEASES_LATEST_URL,
+                    isoName: isoAsset ? isoAsset.name : '',
+                    isoUrl: isoAsset ? isoAsset.browser_download_url : '',
+                    isoSize: isoAsset ? isoAsset.size : 0,
+                    shaAssetName: shaAsset ? shaAsset.name : '',
+                    shaAssetUrl: shaAsset ? shaAsset.browser_download_url : '',
+                    sha256: ''
+                };
+
+                // 1) GitHub API asset digest (zero extra requests, CORS-free)
+                var hash = extractSha256FromDigest(isoAsset);
+
+                // 2) Embedded checksum block in release notes body (CORS-free)
+                if (!hash && release.body) {
+                    hash = extractSha256FromText(release.body, result.isoName, false);
+                }
+
+                if (hash) {
+                    result.sha256 = hash;
+                    return Promise.resolve(result);
+                }
+
+                // 3) Best-effort fetch of .sha256 / SHA256SUMS asset (may be CORS-restricted on GitHub)
+                if (shaAsset && isSafeGitHubUrl(shaAsset.browser_download_url)) {
+                    var isDedicatedIsoSha = Boolean(
+                        result.isoName &&
+                        shaAsset.name.toLowerCase().indexOf(result.isoName.toLowerCase()) === 0
+                    );
+                    return fetchWithTimeout(shaAsset.browser_download_url, 3500)
+                        .then(function (resp) {
+                            if (!resp.ok) return '';
+                            return resp.text();
+                        })
+                        .then(function (text) {
+                            var parsed = extractSha256FromText(text, result.isoName, isDedicatedIsoSha);
+                            if (parsed) result.sha256 = parsed;
+                            return result;
+                        })
+                        .catch(function () {
+                            // CORS or network error: fall back cleanly to link
+                            return result;
+                        });
+                }
+
+                return Promise.resolve(result);
+            }
+
+            function loadLatestRelease() {
+                var cached = readCache();
+                if (cached) {
+                    applyReleaseData(cached);
+                    return;
+                }
+
+                if (typeof fetch !== 'function') {
+                    applyFallbackState();
+                    return;
+                }
+
+                var headers = { Accept: 'application/vnd.github+json' };
+
+                fetchWithTimeout(API_LATEST_URL, 7000, headers)
+                    .then(function (resp) {
+                        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                        return resp.json();
+                    })
+                    .then(function (latestRelease) {
+                        var isoAsset = findIsoAsset(latestRelease.assets);
+                        if (isoAsset) {
+                            return resolveReleaseObject(latestRelease);
+                        }
+                        // If latest release is a .dfpkg-only update, look back for the newest ISO release
+                        return fetchWithTimeout(API_RELEASES_URL, 7000, headers)
+                            .then(function (resp) {
+                                if (!resp.ok) return latestRelease;
+                                return resp.json();
+                            })
+                            .then(function (list) {
+                                if (Array.isArray(list)) {
+                                    var withIso = list.find(function (rel) {
+                                        return rel && !rel.draft && !rel.prerelease && Boolean(findIsoAsset(rel.assets));
+                                    });
+                                    if (withIso) return resolveReleaseObject(withIso);
+                                }
+                                return resolveReleaseObject(latestRelease);
+                            })
+                            .catch(function () {
+                                return resolveReleaseObject(latestRelease);
+                            });
+                    })
+                    .then(function (resolved) {
+                        writeCache(resolved);
+                        applyReleaseData(resolved);
+                    })
+                    .catch(function () {
+                        applyFallbackState();
+                    });
+            }
+
+            loadLatestRelease();
+        })();
+    </script>
+</body>
+</html>
